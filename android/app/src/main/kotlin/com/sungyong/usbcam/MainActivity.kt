@@ -1,6 +1,8 @@
 package com.sungyong.usbcam
 
 import android.content.ContentValues
+import android.hardware.usb.UsbManager
+import android.util.Log
 import android.os.Environment
 import android.provider.MediaStore
 import android.view.WindowManager
@@ -26,8 +28,20 @@ class MainActivity : FlutterActivity() {
                         result.error("save_failed", e.message, null)
                     }
                 }
+                // Every attached USB device, for explaining why no UVC camera was found.
+                "usbDevices" -> result.success(usbDevices())
                 else -> result.notImplemented()
             }
+        }
+    }
+
+    private fun usbDevices(): List<String> {
+        val usb = getSystemService(USB_SERVICE) as UsbManager
+        return usb.deviceList.values.map { d ->
+            val ifaces = (0 until d.interfaceCount).map { "0x%02X".format(d.getInterface(it).interfaceClass) }.distinct()
+            "VID_%04X&PID_%04X %s (장치 클래스 0x%02X, 인터페이스 클래스 %s)".format(
+                d.vendorId, d.productId, d.productName ?: d.deviceName, d.deviceClass, ifaces.joinToString(","),
+            ).also { Log.i("usbcam", "USB device: $it") }
         }
     }
 

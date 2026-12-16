@@ -101,7 +101,11 @@ class _CameraPageState extends State<CameraPage> {
       // Android 10+ refuses USB permission for video devices without CAMERA.
       if (!await _cam.ensureCameraPermission()) return _set(Phase.permissionDenied);
       final devices = await _cam.listUsbDevices();
-      if (devices.isEmpty) return _set(Phase.noCamera);
+      if (devices.isEmpty) {
+        // Android sees USB devices, but none has a video-class (0x0E) interface: not a UVC camera.
+        final others = await _native.invokeListMethod<String>('usbDevices') ?? const [];
+        return _set(Phase.noCamera, others.join('\n'));
+      }
       _textureId ??= await _cam.createPreviewTexture();
       await _cam.openUsbDevice(devices.first.deviceId);
       _modes = _cam.supportedModes();
@@ -305,7 +309,9 @@ class _CameraPageState extends State<CameraPage> {
       Phase.connecting => (Icons.usb, '카메라 연결 중…', <Widget>[const CircularProgressIndicator()]),
       Phase.noCamera => (
         Icons.usb_off,
-        'USB 카메라가 연결되어 있지 않습니다.\n카메라를 꽂으면 자동으로 시작합니다.',
+        _error.isEmpty
+            ? 'USB 카메라가 연결되어 있지 않습니다.\n카메라를 꽂으면 자동으로 시작합니다.'
+            : 'UVC 카메라를 찾지 못했습니다.\n연결된 USB 장치가 표준 UVC(USB 비디오 클래스) 카메라가 아니어서 이 앱으로 열 수 없습니다.\n\n$_error',
         [OutlinedButton(onPressed: _connect, child: const Text('다시 찾기'))],
       ),
       Phase.permissionDenied => (
