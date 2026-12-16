@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- USB video class (14). Android matches this against interface classes too,
+         so composite (class 239/IAD) webcams like the 090c:f37d endoscope match. -->
+    <usb-device class="14" />
+</resources>
