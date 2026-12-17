@@ -1,4 +1,4 @@
-package com.sungyong.usbcam
+package io.humminglab.usbcam
 
 import android.content.ContentValues
 import android.hardware.usb.UsbManager
