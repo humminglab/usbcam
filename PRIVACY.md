@@ -27,9 +27,8 @@ never uploads them. You can view, share, or delete them with your gallery or fil
 
 ## Settings
 
-The app remembers your last chosen resolution, rotation, and mirror setting. These
-are stored only on your device and are removed when you uninstall the app or clear
-its data.
+The app remembers the camera resolution you last chose. This setting is stored only
+on your device and is removed when you uninstall the app or clear its data.
 
 ## Data shared with third parties
 
